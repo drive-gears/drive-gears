@@ -243,7 +243,7 @@ n:async()=>{const v=await ask('Team name',0,D.name||T.name);if(v){D.name=v;$('#t
 p:async()=>{const v=await ask('New password',1);if(v){D.pw=await sha(v);toast('Password changed - press Save')}},
 s:save,e:()=>location.reload()};
 $('#eb').addEventListener('mousedown',e=>e.preventDefault());$('#eb').onclick=e=>{const f=act[e.target.dataset.a];if(f)f()};
-$('#eg').onclick=async()=>{if(editing)return;const p=await ask(D.pw?'Editing password':'Create an editing password (first-time setup)',1);if(!p)return;if(D.pw){if(await sha(p)!==D.pw){toast('Wrong password');return}}else D.pw=await sha(p);startEdit()};
+$('#eg').onclick=async()=>{if(editing)return;const p=await ask(D.pw?'Editing password':'Create an editing password (first-time setup)',1);if(!p)return;if(D.pw){if(await sha(p)!==D.pw){toast('Felix pro gamer');return}}else D.pw=await sha(p);startEdit()};
 addEventListener('hashchange',()=>{if(editing)keep();go()});go();
 </script>
 </body></html>
