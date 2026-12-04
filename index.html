@@ -66,14 +66,43 @@ body.editing main,body.editing footer{outline:2px dashed var(--ac2);outline-offs
 .sel{outline:3px dashed var(--ac2)!important}main img,main video{max-width:100%;border-radius:16px}
 .md{position:fixed;inset:0;z-index:50;background:#000a;display:grid;place-items:center}.md .bx{background:var(--sf);color:var(--tx);padding:1.5rem;border-radius:16px;display:grid;gap:.8rem;min-width:min(90vw,340px)}.md input{padding:.7rem;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}.tt{position:fixed;left:50%;transform:translateX(-50%);bottom:5rem;z-index:60;background:var(--ac);color:#fff;padding:.6rem 1rem;border-radius:99px}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.ph svg{animation:none}}
-</style></head><body>
-<nav><a href="#home" class="logo"><i></i><span id="tn"></span></a><button id="mb" aria-label="Menu">☰</button>
+</style><style type="text/css">
+  .hiddeneye-mouseover {
+    transition: 0.3s;
+  }
+  .hiddeneye-mouseover:hover {
+    outline: solid 1px;
+  }
+</style><style>
+            .flipX video::-webkit-media-text-track-display {
+                transform: matrix(-1, 0, 0, 1, 0, 0) !important;
+            }
+            .flipXY video::-webkit-media-text-track-display {
+                transform: matrix(-1, 0, 0, -1, 0, 0) !important;
+            }
+            .flipXYX video::-webkit-media-text-track-display {
+                transform: matrix(1, 0, 0, -1, 0, 0) !important;
+            }</style><style>
+            @keyframes blinkWarning {
+                0% { color: red; }
+                100% { color: white; }
+            }
+            @-webkit-keyframes blinkWarning {
+                0% { color: red; }
+                100% { color: white; }
+            }
+            .blinkWarning {
+                -webkit-animation: blinkWarning 1s linear infinite;
+                -moz-animation: blinkWarning 1s linear infinite;
+                animation: blinkWarning 1s linear infinite;
+            }</style><style></style><style id="hiel-dynamic-css"></style><style>:is([id*='google_ads_iframe'],[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}</style></head><body cz-shortcut-listen="true" class="">
+<nav><a href="#home" class="logo"><i></i><span id="tn">Drive Gears</span></a><button id="mb" aria-label="Menu">☰</button>
 <ul id="nl"></ul><a class="l sp" data-h="sponsors" href="#sponsors">★ Sponsors</a></nav>
 <main id="app"></main>
-<footer><div class="in"><div><div class="logo" style="color:#fff"><i></i> <span id="fn"></span></div><p style="color:#8794ad" id="fc"></p></div>
-<div id="fs"></div></div></footer>
-<button id="eg" title="Team login">✎</button><div id="eb"></div><input type="file" id="fi" accept="image/*,video/*" hidden>
-<script type="application/json" id="site-data">{"pages":{},"ftr":"","pw":"","name":""}</script>
+<footer><div class="in"><div><div class="logo" style="color: rgb(255, 255, 255); --darkreader-inline-color: var(--darkreader-text-ffffff, #e8e6e3);" data-darkreader-inline-color=""><i></i> <span id="fn">Team Name</span></div><p style="color: rgb(135, 148, 173); --darkreader-inline-color: var(--darkreader-text-8794ad, #a8a195);" id="fc" data-darkreader-inline-color="">FIRST Tech Challenge · Team #00000<br>hello@yourteam.org</p></div>
+<div id="fs"><a href="#">Instagram</a><a href="#">YouTube</a><a href="#">GitHub</a></div></div></footer>
+<button id="eg" title="Team login">✎</button><div id="eb"></div><input type="file" id="fi" accept="image/*,video/*" hidden="">
+<script type="application/json" id="site-data">{"pages":{},"ftr":"","pw":"02e72e5d13f040b2fc152bf53d28444c9e555bddf6feb23d24584c4557a3cd0d","name":"Drive Gears"}</script>
 <script>
 /* ===== EDIT YOUR CONTENT HERE =====
    Change the text between the quotation marks, keep the quotes and commas.
@@ -184,7 +213,7 @@ let cur='home',editing=false,last=null,rng=null,art=null,ast=null,fdirty=0;const
 const $=s=>document.querySelector(s),app=$('#app'),fi=$('#fi');
 if(D.name)$('#tn').textContent=D.name;
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-const toast=m=>{document.querySelectorAll('.tt').forEach(x=>x.remove());const t=document.createElement('div');t.className='tt';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)};
+const toast=m=>{const t=document.createElement('div');t.className='tt';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)};
 const ask=(m,pw,v)=>new Promise(r=>{const d=document.createElement('div');d.className='md';d.innerHTML=`<div class='bx'><b></b><input ${pw?'type=password':''}><div><button class='btn'>OK</button> <button class='btn g'>Cancel</button></div></div>`;const i=d.querySelector('input'),f=x=>{d.remove();r(x)};d.querySelector('b').textContent=m;i.value=v||'';d.querySelector('.btn').onclick=()=>f(i.value);d.querySelector('.g').onclick=()=>f(null);i.onkeydown=e=>{if(e.key==='Enter')f(i.value)};document.body.appendChild(d);i.focus()});
 const clean=h=>{const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));d.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));return d.innerHTML};
 const keep=()=>{if(dirty[cur])D.pages[cur]=clean(app.innerHTML)};
@@ -200,7 +229,7 @@ const gh=()=>{try{return JSON.parse(localStorage.getItem('gh')||'null')}catch(e)
 const bad=m=>{try{localStorage.removeItem('gh')}catch(e){}throw new Error(m)};
 const ghCfg=async()=>{let c=gh();if(c&&c.repo&&c.token)return c;const repo=await ask('GitHub repository (owner/name, e.g. yourteam/team-website)');if(!repo)return null;const token=await ask('GitHub access token (kept only in this browser)',1);if(!token)return null;c={repo:repo.trim(),token:token.trim()};try{localStorage.setItem('gh',JSON.stringify(c))}catch(e){}return c};
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
-const ghPut=async(path,data,msg)=>{const c=await ghCfg();if(!c)throw new Error('No GitHub details');const u='https://api.github.com/repos/'+c.repo+'/contents/'+path,h={Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'};let sha;const g=await fetch(u,{headers:h});if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)bad('GitHub '+g.status+' - check the repo name and token');const u8=typeof data==='string'?new TextEncoder().encode(data):new Uint8Array(await data.arrayBuffer());const p=await fetch(u,{method:'PUT',headers:h,body:JSON.stringify({message:msg||'Update '+path,content:b64(u8),sha})});if(!p.ok){let m='';try{m=(await p.json()).message}catch(e){}bad('GitHub '+p.status+': '+m)}};
+const ghPut=async(path,data,msg)=>{const c=await ghCfg();if(!c)throw new Error('No GitHub details');const u='https://api.github.com/repos/'+c.repo+'/contents/'+path,h={Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'};let sha;const g=await fetch(u,{headers:h});if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)bad('GitHub '+g.status+' - check the repo name and token');const u8=typeof data==='string'?new TextEncoder().encode(data):new Uint8Array(await data.arrayBuffer());const p=await fetch(u,{method:'PUT',headers:h,body:JSON.stringify({message:msg||'Update '+path,content:b64(u8),sha})});if(!p.ok)bad('GitHub '+p.status+' - the token may lack write access')};
 const BTN=[['b','B'],['i','I'],['l','Link'],['m','🖼 Photo/Video'],['d','⧉ Duplicate'],['x','🗑 Delete'],['r','Reset page'],['n','Team name'],['p','Password'],['s','Save'],['e','Exit']];
 const startEdit=async()=>{editing=true;document.body.classList.add('editing');app.contentEditable=true;$('footer').contentEditable=true;$('#eb').innerHTML=BTN.map(([a,t])=>`<b data-a='${a}'${a=='s'?" class='sv'":''}>${t}</b>`).join('');if(window.claude){art=await claude.use('artifact');ast=await claude.use('assets')}if(!art)toast('Saving will publish to your GitHub site')};
 const save=async()=>{if(!art&&!(await ghCfg()))return;keep();if(fdirty)D.ftr=$('footer').innerHTML;$('#site-data').textContent=JSON.stringify(D).replace(/</g,String.fromCharCode(92)+'u003c');editing=false;document.body.classList.remove('editing');app.removeAttribute('contenteditable');$('footer').removeAttribute('contenteditable');$('#eb').innerHTML='';document.querySelectorAll('.md,.tt').forEach(x=>x.remove());const nh=nl.innerHTML,ap=app.innerHTML;app.innerHTML='';nl.innerHTML='';try{const H='<!DOCTYPE html>\n'+document.documentElement.outerHTML;if(art)await art.publish(H);else{await ghPut('index.html',H,'Update website');nl.innerHTML=nh;app.innerHTML=ap;toast('Saved! Your live site updates in about a minute.')}}catch(e){nl.innerHTML=nh;app.innerHTML=ap;toast('Could not save: '+(e.code||e.message||'error'));startEdit()}};
@@ -216,4 +245,5 @@ s:save,e:()=>location.reload()};
 $('#eb').addEventListener('mousedown',e=>e.preventDefault());$('#eb').onclick=e=>{const f=act[e.target.dataset.a];if(f)f()};
 $('#eg').onclick=async()=>{if(editing)return;const p=await ask(D.pw?'Editing password':'Create an editing password (first-time setup)',1);if(!p)return;if(D.pw){if(await sha(p)!==D.pw){toast('Wrong password');return}}else D.pw=await sha(p);startEdit()};
 addEventListener('hashchange',()=>{if(editing)keep();go()});go();
-</script></body></html>
+</script>
+</body></html>
