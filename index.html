@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Team Name · FTC Robotics</title>
+<style>
+:root{--bg:#f6f8fb;--sf:#fff;--tx:#0b1220;--mu:#5b6678;--ac:#ff6a1a;--ac2:#1f6bff;--bd:#e2e7ef;--hero:#0b1220;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--sf:#131c2e;--tx:#eef2f8;--mu:#9aa6ba;--bd:#24304a;--hero:#060b16}}
+:root[data-theme="dark"]{--bg:#0b1220;--sf:#131c2e;--tx:#eef2f8;--mu:#9aa6ba;--bd:#24304a;--hero:#060b16}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.1;margin:0 0 .5em;letter-spacing:-.02em}
+h1{font-size:clamp(2.6rem,8vw,5.5rem)}h2{font-size:clamp(1.8rem,4vw,2.8rem)}h3{font-size:1.2rem}
+a{color:inherit;text-decoration:none}p{margin:0 0 1em;color:var(--mu)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.2rem;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:19;background:var(--bg)}
+.logo{font-weight:800;display:flex;gap:.5rem;align-items:center;font-family:"Space Grotesk",sans-serif}
+.logo i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:block}
+nav ul{display:flex;gap:.1rem;list-style:none;margin:0;padding:0;flex-wrap:wrap;justify-content:center;flex:1}nav{flex-wrap:wrap;gap:.4rem}nav a.l{white-space:nowrap}nav a.l.sp,nav a.l.sp:hover,nav a.l.sp.on{background:var(--ac);color:#fff;font-weight:700;box-shadow:0 4px 14px #ff6a1a66;margin-left:.5rem}@media(max-width:760px){#mb{margin-left:auto}}
+nav a.l{padding:.45rem .65rem;border-radius:99px;font-size:.88rem;color:var(--mu);transition:.2s}
+nav a.l:hover,nav a.l.on{background:var(--sf);color:var(--tx);box-shadow:0 0 0 1px var(--bd)}
+#mb{display:none;background:none;border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:.4rem .7rem;font-size:1rem}
+@media(max-width:760px){#mb{display:block}nav ul{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:var(--bg);padding:.6rem;border-bottom:1px solid var(--bd)}nav ul.open{display:flex}}
+.wrap{max-width:1120px;margin:0 auto;padding:4.5rem 1.2rem}
+.hero{background:radial-gradient(circle at 75% 30%,#1f6bff55,transparent 50%),radial-gradient(circle at 15% 80%,#ff6a1a44,transparent 45%),var(--hero);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:2rem;align-items:center;min-height:78vh}
+.hero p{color:#b9c4d8;font-size:1.2rem;max-width:34ch}
+.tag{display:inline-block;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);font-weight:700;margin-bottom:.8rem}
+.btn{display:inline-block;padding:.8rem 1.4rem;border-radius:99px;background:var(--ac);color:#fff;font-weight:600;transition:.2s;margin:.2rem .4rem .2rem 0}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px #ff6a1a55}.btn.g{background:transparent;border:1px solid currentColor}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr;min-height:0}}
+.ph{border-radius:20px;background:linear-gradient(135deg,#16233f,#0e1730);border:1px solid #ffffff22;display:grid;place-items:center;aspect-ratio:4/3;position:relative;overflow:hidden}
+.ph small{position:absolute;bottom:.7rem;left:0;right:0;text-align:center;color:#8794ad;font-size:.75rem}
+.ph svg{width:80%;animation:fl 5s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-8px)}}
+.grid{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:1.4rem;transition:.25s}
+.card{position:relative}.card:hover,.card:focus,.card:focus-within{z-index:9;outline:none;box-shadow:0 12px 30px #0003}.pop{position:absolute;left:0;right:0;top:0;min-height:100%;z-index:9;background:var(--sf);border:2px solid var(--ac);border-radius:18px;padding:1.4rem;box-shadow:0 18px 40px #0005;opacity:0;visibility:hidden;transition:opacity .18s;pointer-events:none}.pop p{margin:.3rem 0 .6rem;color:var(--tx)}.card:hover .pop,.card:focus .pop,.card:focus-within .pop{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.card .n{font:800 2.2rem "Space Grotesk",sans-serif;color:var(--ac)}
+.sec{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;margin-bottom:1.6rem}
+.more{color:var(--ac2);font-weight:600}.more:hover{text-decoration:underline}
+.alt{background:var(--sf);border-block:1px solid var(--bd)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center}
+@media(max-width:820px){.split{grid-template-columns:1fr}}
+.ph.l{background:linear-gradient(135deg,#dfe8fb,#f4e3d8);border-color:var(--bd)}
+.av{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font:700 1.4rem "Space Grotesk",sans-serif;color:#fff;margin-bottom:.8rem}
+.pill{display:inline-block;font-size:.75rem;padding:.15rem .6rem;border-radius:99px;border:1px solid var(--bd);color:var(--mu)}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.chips button{border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:.5rem 1rem;border-radius:99px;cursor:pointer;font:inherit}
+.chips button.on{background:var(--tx);color:var(--bg)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem}
+.spec div{padding:1rem;border-radius:14px;background:var(--sf);border:1px solid var(--bd)}
+.spec b{display:block;font:700 1.4rem "Space Grotesk",sans-serif}.spec span{color:var(--mu);font-size:.85rem}
+.tl{border-left:2px solid var(--bd);padding-left:1.2rem;margin-left:.4rem}.tl div{margin-bottom:1.2rem;position:relative}
+.tl div::before{content:"";position:absolute;left:-1.6rem;top:.5rem;width:10px;height:10px;border-radius:50%;background:var(--ac)}
+.bar{height:8px;border-radius:9px;background:var(--bd);overflow:hidden;margin:.3rem 0 1rem}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0;transition:width 1.2s}
+.spons{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem}
+.spons div{height:80px;border:1px dashed var(--bd);border-radius:14px;display:grid;place-items:center;color:var(--mu);font-weight:600}
+.page-h{padding:4rem 1.2rem 1rem;max-width:1120px;margin:0 auto}
+footer{background:var(--hero);color:#b9c4d8;padding:3rem 1.2rem}footer .in{max-width:1120px;margin:0 auto;display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap}
+footer a{color:#fff;margin-right:1rem}
+.rv{opacity:0;transform:translateY(24px);transition:.7s}.rv.in{opacity:1;transform:none}
+#eg{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;width:40px;height:40px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--mu);cursor:pointer;opacity:.6}#eg:hover{opacity:1}
+#eb{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;flex-wrap:wrap;gap:.4rem;padding:.6rem .8rem calc(.6rem + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg)}body.editing #eb{display:flex}#eb b{cursor:pointer;padding:.4rem .7rem;border-radius:8px;background:#8884;font-weight:600;font-size:.85rem}#eb b.sv{background:var(--ac);color:#fff}
+body.editing main,body.editing footer{outline:2px dashed var(--ac2);outline-offset:-4px}body.editing{padding-bottom:5rem}body.editing .rv{opacity:1;transform:none}body.editing .pop{position:static;opacity:1;visibility:visible;pointer-events:auto;margin-top:.8rem;box-shadow:none;min-height:0}
+.sel{outline:3px dashed var(--ac2)!important}main img,main video{max-width:100%;border-radius:16px}
+.md{position:fixed;inset:0;z-index:50;background:#000a;display:grid;place-items:center}.md .bx{background:var(--sf);color:var(--tx);padding:1.5rem;border-radius:16px;display:grid;gap:.8rem;min-width:min(90vw,340px)}.md input{padding:.7rem;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}.tt{position:fixed;left:50%;transform:translateX(-50%);bottom:5rem;z-index:60;background:var(--ac);color:#fff;padding:.6rem 1rem;border-radius:99px}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.ph svg{animation:none}}
+</style></head><body>
+<nav><a href="#home" class="logo"><i></i><span id="tn"></span></a><button id="mb" aria-label="Menu">☰</button>
+<ul id="nl"></ul><a class="l sp" data-h="sponsors" href="#sponsors">★ Sponsors</a></nav>
+<main id="app"></main>
+<footer><div class="in"><div><div class="logo" style="color:#fff"><i></i> <span id="fn"></span></div><p style="color:#8794ad" id="fc"></p></div>
+<div id="fs"></div></div></footer>
+<button id="eg" title="Team login">✎</button><div id="eb"></div><input type="file" id="fi" accept="image/*,video/*" hidden>
+<script type="application/json" id="site-data">{"pages":{},"ftr":"","pw":"","name":""}</script>
+<script>
+/* ===== EDIT YOUR CONTENT HERE =====
+   Change the text between the quotation marks, keep the quotes and commas.
+   To add an item, copy a whole [ ... ] line and edit it. To remove one, delete its line.
+   Robots and team members are in the `robots` and `team` lists further down. */
+const T={name:"Team Name",num:"00000",slogan:"Engineered to compete. Built to inspire."};
+const SITE={
+ contact:{email:"hello@yourteam.org",line:"FIRST Tech Challenge · Team #00000",social:[["Instagram","#"],["YouTube","#"],["GitHub","#"]]},
+ /* Sponsors: ["Tier name", [ ["Sponsor name", "website link (or empty)", "logo image (or empty)"], ... ]]
+    A logo can be a data: URI embedded in this file, or a link to an image once the file is hosted on your own site. */
+ sponsors:[["Platinum",[["Sponsor 1","",""],["Sponsor 2","",""]]],["Gold",[["Sponsor 3","",""],["Sponsor 4","",""],["Sponsor 5","",""]]],["Supporters",[["Supporter 1","",""],["Supporter 2","",""],["Supporter 3","",""],["Supporter 4","",""]]]],
+ /* Who to contact: ["topic","person","their email"] */
+ people:[["Team captain","Alex R.","captain@yourteam.org"],["Sponsorship & business","Casey L.","sponsors@yourteam.org"],["Outreach & events","Morgan D.","outreach@yourteam.org"]],
+ /* Outreach we have DONE: ["title","short text","big number","hover details"] */
+ outreach:[["STEM workshops","Hands-on sessions for local students.","40+","We ran 40+ workshops at schools and libraries, teaching basic building and block coding to over 600 students. (Replace with your real numbers.)"],["Rookie mentoring","Helping new FIRST teams get started.","6","We mentored six rookie teams through registration, robot design and their first competition."],["Community events","Demos at fairs, libraries and schools.","12","We brought our robot to 12 community events and let visitors drive it and ask questions."]],
+ /* Outreach we PLAN: ["when","title","details"] */
+ plans:[["Spring 2027","School workshop series","Weekly after-school robotics sessions in three local schools."],["Summer 2027","Summer robotics camp","A week-long camp for grades 4–8, run by our team members."],["Fall 2027","Rookie team starter kit","A free guide and mentoring program for new FIRST teams in our area."]],
+ /* Active events: ["Summer camp" or "Public outreach","title","date","place","hover details"] */
+ events:[["Summer camp","Summer Robotics Camp","July 2027 · registration open","Community Centre","Five days of building and programming for grades 4–8. No experience needed. Ends with a demo day for families."],["Public outreach","Robot Demo Days","First Saturday of every month","Public Library","Drop-in demos with our robot, hands-on driving and Q&A. Free and open to all ages."],["Public outreach","Winter Break Mini-Workshop","Dec 21–23","Our workshop","A short hands-on workshop for kids who want to try robotics over the holidays."]],
+ highlights:[["Finalist Alliance","Regional Qualifier","🏆","We reached the finals at our regional qualifier as part of a top alliance."],["Inspire Nominee","Judged award","★","Nominated for the Inspire Award, which recognizes overall team excellence."],["League Winner","Meet 2","1st","Won League Meet 2 with our most consistent autonomous run of the season."]],
+ achievements:[["2026–27","Regional Qualifier — Finalist Alliance"],["2026–27","Inspire Award nomination"],["2025–26","League Meet 2 — Winner"],["2025–26","Qualifier — Semi-finalist"],["2024–25","Rookie season — first competition"]]
+};
+const sp=s=>{const i=s[2]?`<img src="${s[2]}" alt="${s[0]}" style="max-width:80%;max-height:56px">`:s[0];return s[1]?`<a href="${s[1]}" target="_blank" rel="noopener">${i}</a>`:`<span>${i}</span>`};
+const spons=full=>full?SITE.sponsors.map(([t,a])=>`<h3 style="margin:1.5rem 0 .8rem">${t}</h3><div class="spons rv">${a.map(s=>`<div>${sp(s)}</div>`).join("")}</div>`).join(""):`<div class="spons rv">${SITE.sponsors.flatMap(t=>t[1]).map(s=>`<div>${sp(s)}</div>`).join("")}</div>`;
+/* ===== END OF SITE SETTINGS ===== */
+document.getElementById("tn").textContent=T.name;
+const D=JSON.parse(document.getElementById("site-data").textContent);
+const NAV=[["home","Overview"],["who","Identity & Mission"],["outreach","Outreach"],["events","Active Events"],["team","Team"],["achievements","Achievements"],["contact","Contact"]];
+const nl=document.getElementById("nl");
+nl.innerHTML=NAV.map(([h,t])=>`<li><a class="l" data-h="${h}" href="#${h}">${t}</a></li>`).join("");
+document.getElementById("mb").onclick=()=>nl.classList.toggle("open");
+const bot=()=>`<svg viewBox="0 0 400 300"><rect x="70" y="120" width="260" height="110" rx="14" fill="#1f6bff"/><rect x="95" y="145" width="210" height="60" rx="8" fill="#0b1220"/><circle cx="105" cy="235" r="28" fill="#ff6a1a"/><circle cx="295" cy="235" r="28" fill="#ff6a1a"/><rect x="190" y="40" width="14" height="90" fill="#cfd8e8"/><path d="M197 45 Q290 40 300 120" stroke="#ff6a1a" stroke-width="5" fill="none"/><rect x="285" y="105" width="40" height="22" rx="4" fill="#cfd8e8"/></svg>`;
+const ph=(l,c="")=>`<div class="ph ${c}">${bot()}<small>${l}</small></div>`;
+const robots=[
+{id:"robot-2026",yr:"2026–27",name:"Apex",cur:1,w:"14.8 lb",size:"18 × 18 × 18 in",dt:"Mecanum",cyc:"9 s",
+ desc:"Our current competition robot: fast, compact and built for consistent scoring.",
+ drive:"4-motor mecanum drivetrain with 96 mm wheels and odometry pods for precise field tracking.",
+ mech:["Dual-stage linear slides for 30 in reach","Compliant intake wheels on a surgical-tubing return","Servo-driven claw with a passive wrist"],
+ cad:"Designed in CAD first, then milled and 3D-printed. We chose aluminium rails for rigidity and printed brackets for rapid iteration.",
+ prog:"Road-runner style autonomous with vision-assisted alignment, plus driver-assist macros in TeleOp.",
+ iter:[["v1","Prototype intake with fixed arm"],["v2","Switched to dual-stage slides, −1.2 lb"],["v3","Added odometry pods and cable management"]],
+ test:[["Autonomous consistency",92],["Cycle repeatability",85],["Battery life per match",78]],
+ hist:["Season Opener — 1st seed","Regional Qualifier — Finalist Alliance","Inspire Award nomination"]},
+{id:"robot-2025",yr:"2025–26",name:"Vector",cur:0,w:"16.1 lb",size:"18 × 17 × 18 in",dt:"Tank",cyc:"14 s",
+ desc:"Last season’s robot, a sturdy tank-drive design that taught us the value of simplicity.",
+ drive:"6-wheel tank drive with chain reduction for pushing power.",
+ mech:["Single-stage lift","Box intake","Pneumatic-style spring deploy"],
+ cad:"First full-CAD robot. Many constraints were learned the hard way and fed into Apex.",
+ prog:"Time-based autonomous that evolved to encoder-based paths.",
+ iter:[["v1","Initial build"],["v2","Lighter chassis plates"]],
+ test:[["Autonomous consistency",64],["Cycle repeatability",70],["Battery life per match",72]],
+ hist:["League Meet 2 — Winner","Qualifier — Semi-finalist"]}];
+const team=[
+["Alex R.","Team Captain","Leadership","Coordinates the build schedule and represents the team to judges."],
+["Sam K.","CAD Lead","Mechanical","Owns the robot’s CAD and design reviews."],
+["Jordan P.","Builder","Mechanical","Machining, assembly and drivetrain maintenance."],
+["Taylor M.","Software Lead","Programming","Autonomous paths, odometry and vision."],
+["Riley C.","Programmer","Programming","TeleOp control and sensor tuning."],
+["Casey L.","Business Lead","Business","Sponsorships, budget and the engineering portfolio."],
+["Morgan D.","Outreach Lead","Business","Plans community events and mentors rookie teams."]];
+const cols=["#ff6a1a","#1f6bff","#12a37f","#8b5cf6","#e0457b","#0ea5e9","#d97706"];
+const sec=(t,x,l,h)=>`<div class="sec rv"><div><span class="tag">${x}</span><h2 style="margin:0">${t}</h2></div><a class="more" href="#${h}">${l} →</a></div>`;
+const cards=a=>`<div class="grid">${a.map(([t,d,n,m])=>`<div class="card rv" tabindex="0">${n?`<div class="n">${n}</div>`:""}<h3>${t}</h3><p style="margin:0">${d}</p>${m?`<div class="pop"><b>${t}</b><p>${m}</p></div>`:""}</div>`).join("")}</div>`;
+const ev=e=>`<div class="card rv" tabindex="0" data-g="${e[0]}"><span class="pill">${e[0]}</span><h3 style="margin-top:.6rem">${e[1]}</h3><p style="margin:0">📅 ${e[2]}<br>📍 ${e[3]}</p><div class="pop"><b>${e[1]}</b><p>${e[4]}</p><a class="btn" href="mailto:${SITE.contact.email}?subject=${encodeURIComponent(e[1])}">Sign up</a></div></div>`;
+const mem=(m,i)=>`<div class="card rv" tabindex="0" data-g="${m[2]}"><div class="av" style="background:${cols[i%7]}">${m[0][0]}</div><h3>${m[0]}</h3><span class="pill">${m[1]}</span><p style="margin:.8rem 0 0">${m[3]}</p><div class="pop"><b>${m[0]} · ${m[1]}</b><p>${m[4]||m[3]+" Sub-team: "+m[2]+". Add a longer bio as a 5th item in this member’s line."}</p></div></div>`;
+const rcard=r=>`<a href="#${r.id}" class="card rv" style="display:block">${ph(r.name+" photo","l")}<h3 style="margin-top:1rem">${r.name} <span class="pill">${r.yr}${r.cur?" · Current":" · Archive"}</span></h3><p style="margin:0">${r.desc}</p></a>`;
+const head=(t,x,p)=>`<div class="page-h"><span class="tag">${x}</span><h1 style="font-size:clamp(2.2rem,6vw,4rem)">${t}</h1><p style="max-width:56ch;font-size:1.15rem">${p}</p></div>`;
+const R={
+home:()=>`<section class="hero"><div class="wrap"><div><span class="tag">FTC Team #${T.num}</span><h1>${T.name}</h1><p>${T.slogan}</p><a class="btn" href="#events">Active events</a><a class="btn g" href="#who">Our story</a></div>${ph("Robot render — replace with your photo")}</div></section>
+<section class="alt"><div class="wrap" style="padding-block:2.5rem"><div class="sec rv"><div><span class="tag">★ Our sponsors</span><h2 style="margin:0">Proudly supported by</h2></div><a class="btn" href="#sponsors">View all sponsors</a></div>${spons(false)}</div></section>
+<section class="wrap"><div class="split"><div class="rv"><span class="tag">Team overview</span><h2>Students building robots that matter.</h2><p>FIRST Tech Challenge is a global competition where student teams design, build and program a robot to play a new game each season. We’re a team of students who turn ideas into engineering.</p></div>
+<div class="spec rv"><div><b>6 mo</b><span>Build season</span></div><div><b>20+</b><span>Members</span></div><div><b>500+</b><span>Outreach hours</span></div><div><b>1</b><span>Team, one goal</span></div></div></div></section>
+<section class="alt"><div class="wrap">${sec("Who we are","Identity","Our story","who")}${cards([["Curious","We ask why before we build.","","Every design starts with a question. We test ideas, measure results and keep what works."],["Collaborative","Every role shapes the robot.","","Mechanical, programming and business members work side by side from the first sketch to the final match."],["Gracious","We help others succeed.","","We share parts, code and advice with other teams, even our competitors."]])}</div></section>
+<section class="wrap">${sec("Our mission","Purpose","Read our mission","who")}<p class="rv" style="max-width:60ch;font-size:1.2rem">To learn through engineering, innovate through iteration, and give back to the community that supports us.</p></section>
+<section class="alt"><div class="wrap">${sec("Our outreach","Community","See how we help","outreach")}${cards(SITE.outreach)}</div></section>
+<section class="wrap">${sec("Active events","Happening now","All events","events")}<div class="grid">${SITE.events.map(ev).join("")}</div></section>
+<section class="alt"><div class="wrap">${sec("Meet the team","People","Full team","team")}<div class="grid">${team.slice(0,4).map(mem).join("")}</div></div></section>
+<section class="wrap">${sec("Achievements","Results","All achievements","achievements")}${cards(SITE.highlights)}</section>
+<section class="alt"><div class="wrap">${sec("Sponsors","Supporters","Become a sponsor","sponsors")}${spons(false)}</div></section>`,
+who:()=>head("Identity & Mission","Who we are and why we build","A student-run robotics team learning by building.")+`<div class="wrap" style="padding-top:1rem"><div class="split"><div class="rv"><h2>Our story</h2><p>Founded by a small group of friends who wanted to build something real, we’ve grown into a multi-discipline team. Replace this with your founding year and why you started.</p></div>${ph("Team photo","l")}</div>
+<div style="height:2.5rem"></div>${cards([["Structure","Mechanical, programming and business sub-teams, led by a captain.","","Each sub-team has a lead, and leads meet weekly to plan the build schedule."],["Values","Curiosity, rigour and gracious professionalism.","","We hold ourselves to high standards and treat every team with respect."],["What sets us apart","We document everything and design before we build.","","Our engineering notebook and CAD reviews mean every decision has a reason."],["In FIRST","Competing, mentoring and volunteering in the FTC community.","","We compete, mentor rookies and volunteer at local events."]])}<div style="height:3.5rem"></div><h2 class="rv">Our mission</h2><p class="rv" style="max-width:60ch">Robotics is the vehicle. People are the destination.</p>${cards([["Vision","A community where every student can engineer.","","We want robotics to be open to anyone curious enough to try, whatever their background."],["Engineering philosophy","Prototype fast, test honestly, iterate.","","We build quick prototypes, test them against data and improve each version."],["Learning & innovation","Every season we try one new idea.","","We set aside time each season to explore a design nobody asked for."],["Collaboration","Shared problem-solving across roles.","","Design reviews are open to everyone, and every member’s voice counts."],["Gracious Professionalism","We help other teams succeed.","","We share what we know and celebrate other teams’ wins as our own."]])}</div>`,
+mission:()=>head("Our mission","Why we build","Robotics is the vehicle. People are the destination.")+`<div class="wrap" style="padding-top:1rem">${cards([["Vision","A community where every student can engineer."],["Engineering philosophy","Prototype fast, test honestly, iterate relentlessly."],["Learning & innovation","Every season we try one idea nobody asked for."],["Collaboration","Cross-team design reviews and shared problem-solving."],["Gracious Professionalism","We share parts, code and advice with competitors."]])}</div>`,
+outreach:()=>head("Outreach","Community","Sharing robotics with students, schools and other FIRST teams.")+`<div class="wrap" style="padding-top:1rem"><h2 class="rv">What we’ve accomplished</h2>${cards(SITE.outreach)}<div style="height:3rem"></div><h2 class="rv">What we’re planning</h2><div class="tl rv">${SITE.plans.map(p=>`<div><b>${p[0]} · ${p[1]}</b><p style="margin:0">${p[2]}</p></div>`).join("")}</div><div style="height:2.5rem"></div><div class="split"><div class="rv"><h2>Working with other teams</h2><p>We share code, parts and design reviews with teams in our league, and host scrimmages before the season.</p></div>${ph("Outreach event photo","l")}</div></div>`,
+achievements:()=>head("Achievements","Results","Awards, rankings and milestones from every season.")+`<div class="wrap" style="padding-top:1rem"><div class="tl rv">${SITE.achievements.map(a=>`<div><b>${a[0]}</b><p style="margin:0">${a[1]}</p></div>`).join("")}</div></div>`,
+sponsors:()=>head("Sponsors","Supporters","Our season is possible because of the people and companies behind us.")+`<div class="wrap" style="padding-top:1rem">${spons(true)}<div style="height:2rem"></div><div class="card rv"><h3>Support our team</h3><p>Sponsorship funds parts, travel and outreach. Get in touch at ${SITE.contact.email}.</p><a class="btn" href="mailto:${SITE.contact.email}">Become a sponsor</a></div></div>`,
+contact:()=>head("Contact","Get in touch","Questions, sponsorship, joining the team or booking an event — we’d love to hear from you.")+`<div class="wrap" style="padding-top:1rem"><div class="grid"><div class="card rv"><h3>✉️ Email us</h3><p>${SITE.contact.email}</p><a class="btn" href="mailto:${SITE.contact.email}">Send an email</a></div><div class="card rv"><h3>Follow us</h3><p>${SITE.contact.line}</p>${SITE.contact.social.map(s=>`<a class="btn g" href="${s[1]}">${s[0]}</a>`).join("")}</div></div><div style="height:2.5rem"></div><h2 class="rv">Who to contact</h2><div class="grid">${SITE.people.map(p=>`<div class="card rv"><span class="pill">${p[0]}</span><h3 style="margin-top:.6rem">${p[1]}</h3><p>${p[2]}</p><a class="btn g" href="mailto:${p[2]}">Email ${p[1].split(" ")[0]}</a></div>`).join("")}</div></div>`,
+events:()=>head("Active Events","Happening now","Summer camps and public outreach we’re hosting. Hover a card for details and to sign up.")+`<div class="wrap" style="padding-top:1rem"><div class="chips">${["All","Summer camp","Public outreach"].map((c,i)=>`<button class="${i?"":"on"}" data-f="${c}">${c}</button>`).join("")}</div><div class="grid" id="tg">${SITE.events.map(ev).join("")}</div></div>`,
+robots:()=>head("Robots","Engineering portfolio","Every robot we’ve built, how it works, and why.")+`<div class="wrap" style="padding-top:1rem"><div class="grid">${robots.map(rcard).join("")}</div></div>`,
+team:()=>head("The team","People","Mechanical, programming and business — one team.")+`<div class="wrap" style="padding-top:1rem"><div class="chips">${["All","Mechanical","Programming","Business","Leadership"].map((c,i)=>`<button class="${i?"":"on"}" data-f="${c}">${c}</button>`).join("")}</div><div class="grid" id="tg">${team.map(mem).join("")}</div></div>`
+};
+robots.forEach(r=>R[r.id]=()=>`<div class="page-h"><a class="more" href="#robots">← All robots</a><div style="height:1rem"></div><span class="tag">${r.yr} season${r.cur?"":" · Archive"}</span><h1 style="font-size:clamp(2.4rem,7vw,4.5rem)">${r.name}</h1><p style="font-size:1.15rem;max-width:56ch">${r.desc}</p></div>
+<div class="wrap" style="padding-top:1rem">${ph("Large render / photo","l")}<div style="height:1.5rem"></div>
+<div class="spec rv"><div><b>${r.w}</b><span>Weight</span></div><div><b>${r.size}</b><span>Size</span></div><div><b>${r.dt}</b><span>Drivetrain</span></div><div><b>${r.cyc}</b><span>Avg cycle</span></div></div>
+<div style="height:2.5rem"></div><div class="split"><div class="rv"><h2>Drivetrain &amp; mechanisms</h2><p>${r.drive}</p>${r.mech.map(m=>`<p style="margin:.2rem 0">• ${m}</p>`).join("")}</div><div class="rv"><h2>CAD &amp; decisions</h2><p>${r.cad}</p></div></div>
+<div style="height:2.5rem"></div><div class="split"><div class="rv"><h2>Programming</h2><p>${r.prog}</p><h2 style="margin-top:2rem">Competition history</h2>${r.hist.map(h=>`<p style="margin:.2rem 0">🏆 ${h}</p>`).join("")}</div>
+<div class="rv"><h2>Iterations</h2><div class="tl">${r.iter.map(i=>`<div><b>${i[0]}</b><p style="margin:0">${i[1]}</p></div>`).join("")}</div><h2>Testing</h2>${r.test.map(t=>`<span>${t[0]} · ${t[1]}%</span><div class="bar"><i data-w="${t[1]}"></i></div>`).join("")}</div></div></div>`);
+function go(){const h=(location.hash||"#home").slice(1),k=R[h]?h:"home";
+ document.getElementById("app").innerHTML=(D.pages[k]||R[k]());cur=k;nl.classList.remove("open");
+ document.querySelectorAll("nav a.l").forEach(a=>a.classList.toggle("on",a.dataset.h===k||(k.startsWith("robot-")&&a.dataset.h==="robots")));
+ scrollTo(0,0);document.title=T.name+" · FTC Robotics";
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");e.target.querySelectorAll("[data-w]").forEach(b=>b.style.width=b.dataset.w+"%");io.unobserve(e.target)}}),{threshold:.12});
+ document.querySelectorAll(".rv").forEach(e=>io.observe(e));
+ document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".chips button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("#tg .card").forEach(c=>c.style.display=(b.dataset.f==="All"||c.dataset.g===b.dataset.f)?"":"none")});
+}
+if(D.ftr)document.querySelector("footer").innerHTML=D.ftr;else fn.textContent=T.name;if(!D.ftr)fc.innerHTML=SITE.contact.line+"<br>"+SITE.contact.email;if(!D.ftr)fs.innerHTML=SITE.contact.social.map(s=>`<a href="${s[1]}">${s[0]}</a>`).join("");
+/* ===== Team editor (password-protected edit mode) ===== */
+let cur='home',editing=false,last=null,rng=null,art=null,ast=null,fdirty=0;const dirty={};
+const $=s=>document.querySelector(s),app=$('#app'),fi=$('#fi');
+if(D.name)$('#tn').textContent=D.name;
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const toast=m=>{const t=document.createElement('div');t.className='tt';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)};
+const ask=(m,pw,v)=>new Promise(r=>{const d=document.createElement('div');d.className='md';d.innerHTML=`<div class='bx'><b></b><input ${pw?'type=password':''}><div><button class='btn'>OK</button> <button class='btn g'>Cancel</button></div></div>`;const i=d.querySelector('input'),f=x=>{d.remove();r(x)};d.querySelector('b').textContent=m;i.value=v||'';d.querySelector('.btn').onclick=()=>f(i.value);d.querySelector('.g').onclick=()=>f(null);i.onkeydown=e=>{if(e.key==='Enter')f(i.value)};document.body.appendChild(d);i.focus()});
+const clean=h=>{const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));d.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));return d.innerHTML};
+const keep=()=>{if(dirty[cur])D.pages[cur]=clean(app.innerHTML)};
+const mark=()=>{document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));if(last)last.classList.add('sel')};
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(editing&&s.rangeCount&&app.contains(s.anchorNode))rng=s.getRangeAt(0)});
+const back=()=>{if(rng){const s=getSelection();s.removeAllRanges();s.addRange(rng)}};
+app.addEventListener('click',e=>{if(!editing)return;e.preventDefault();last=e.target.closest('img,video,.ph')||e.target.closest('.card,.tl>div,.spons>div');mark()},true);
+app.addEventListener('input',()=>{dirty[cur]=1});$('footer').addEventListener('input',()=>{fdirty=1});
+const media=(u,t)=>{const h=t.indexOf('video')==0?`<video src='${u}' controls></video>`:`<img src='${u}' alt=''>`;dirty[cur]=1;if(last&&last.matches('.ph,img,video')){last.outerHTML=h;last=null}else{back();if(!document.execCommand('insertHTML',false,h))app.insertAdjacentHTML('beforeend',h)}};
+fi.onchange=async()=>{const f=fi.files[0];fi.value='';if(!f)return;toast('Uploading...');try{if(ast){const r=await ast.upload(f);media(r.url,r.contentType||f.type)}else{const n='images/'+Date.now()+'-'+f.name.replace(/[^a-z0-9.]+/gi,'-');await ghPut(n,f,'Add '+n);media(n,f.type)}toast('Added - it shows once the site updates (about a minute)')}catch(e){toast('Upload failed: '+(e.message||'error'))}};
+/* GitHub saving: used when the site is hosted on GitHub Pages (not inside Claude) */
+const gh=()=>{try{return JSON.parse(localStorage.getItem('gh')||'null')}catch(e){return null}};
+const bad=m=>{try{localStorage.removeItem('gh')}catch(e){}throw new Error(m)};
+const ghCfg=async()=>{let c=gh();if(c&&c.repo&&c.token)return c;const repo=await ask('GitHub repository (owner/name, e.g. yourteam/team-website)');if(!repo)return null;const token=await ask('GitHub access token (kept only in this browser)',1);if(!token)return null;c={repo:repo.trim(),token:token.trim()};try{localStorage.setItem('gh',JSON.stringify(c))}catch(e){}return c};
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const ghPut=async(path,data,msg)=>{const c=await ghCfg();if(!c)throw new Error('No GitHub details');const u='https://api.github.com/repos/'+c.repo+'/contents/'+path,h={Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'};let sha;const g=await fetch(u,{headers:h});if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)bad('GitHub '+g.status+' - check the repo name and token');const u8=typeof data==='string'?new TextEncoder().encode(data):new Uint8Array(await data.arrayBuffer());const p=await fetch(u,{method:'PUT',headers:h,body:JSON.stringify({message:msg||'Update '+path,content:b64(u8),sha})});if(!p.ok)bad('GitHub '+p.status+' - the token may lack write access')};
+const BTN=[['b','B'],['i','I'],['l','Link'],['m','🖼 Photo/Video'],['d','⧉ Duplicate'],['x','🗑 Delete'],['r','Reset page'],['n','Team name'],['p','Password'],['s','Save'],['e','Exit']];
+const startEdit=async()=>{editing=true;document.body.classList.add('editing');app.contentEditable=true;$('footer').contentEditable=true;$('#eb').innerHTML=BTN.map(([a,t])=>`<b data-a='${a}'${a=='s'?" class='sv'":''}>${t}</b>`).join('');if(window.claude){art=await claude.use('artifact');ast=await claude.use('assets')}if(!art)toast('Saving will publish to your GitHub site')};
+const save=async()=>{if(!art&&!(await ghCfg()))return;keep();if(fdirty)D.ftr=$('footer').innerHTML;$('#site-data').textContent=JSON.stringify(D).replace(/</g,String.fromCharCode(92)+'u003c');editing=false;document.body.classList.remove('editing');app.removeAttribute('contenteditable');$('footer').removeAttribute('contenteditable');$('#eb').innerHTML='';document.querySelectorAll('.md,.tt').forEach(x=>x.remove());const nh=nl.innerHTML,ap=app.innerHTML;app.innerHTML='';nl.innerHTML='';try{const H='<!DOCTYPE html>\n'+document.documentElement.outerHTML;if(art)await art.publish(H);else{await ghPut('index.html',H,'Update website');nl.innerHTML=nh;app.innerHTML=ap;toast('Saved! Your live site updates in about a minute.')}}catch(e){nl.innerHTML=nh;app.innerHTML=ap;toast('Could not save: '+(e.code||e.message||'error'));startEdit()}};
+const act={b:()=>{document.execCommand('bold');dirty[cur]=1},i:()=>{document.execCommand('italic');dirty[cur]=1},
+l:async()=>{let u=await ask('Link address (https://...)');if(!u)return;if(!/^(https?:|mailto:|#)/.test(u))u='https://'+u;back();document.execCommand('createLink',false,u);dirty[cur]=1},
+m:()=>fi.click(),
+d:()=>{if(!last)return toast('Click a card, sponsor or picture first');const c=last.cloneNode(true);c.classList.remove('sel');last.after(c);dirty[cur]=1},
+x:()=>{if(!last)return toast('Click a card, sponsor or picture first');last.remove();last=null;dirty[cur]=1},
+r:()=>{delete D.pages[cur];dirty[cur]=0;go();toast('Page reset to default')},
+n:async()=>{const v=await ask('Team name',0,D.name||T.name);if(v){D.name=v;$('#tn').textContent=v}},
+p:async()=>{const v=await ask('New password',1);if(v){D.pw=await sha(v);toast('Password changed - press Save')}},
+s:save,e:()=>location.reload()};
+$('#eb').addEventListener('mousedown',e=>e.preventDefault());$('#eb').onclick=e=>{const f=act[e.target.dataset.a];if(f)f()};
+$('#eg').onclick=async()=>{if(editing)return;const p=await ask(D.pw?'Editing password':'Create an editing password (first-time setup)',1);if(!p)return;if(D.pw){if(await sha(p)!==D.pw){toast('Wrong password');return}}else D.pw=await sha(p);startEdit()};
+addEventListener('hashchange',()=>{if(editing)keep();go()});go();
+</script></body></html>
