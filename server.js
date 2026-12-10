@@ -2,7 +2,7 @@
  * Collaborative Website Backend Server (Zero Dependencies - Node.js 18+)
  * - Serves pp1.html & static assets
  * - Persists published & draft state in site-data.json
- * - Enforces password/token authentication & role-based permissions on the backend
+ * - Single Shared Administrator Account stored securely on backend (auth-config.json)
  * - Native RFC 6455 WebSocket server for real-time presence, live selection indicators,
  *   field-level delta sync, and 3-way conflict detection (no last-save-wins)
  */
@@ -14,31 +14,49 @@ const crypto = require("crypto");
 const PORT = process.env.PORT || 3000;
 const DIR = __dirname;
 const DATA_FILE = path.join(DIR, "site-data.json");
+const AUTH_FILE = path.join(DIR, "auth-config.json");
 const HTML_FILE = path.join(DIR, "pp1.html");
 
-const DEFAULT_PW_HASH = crypto.createHash("sha256").update("drivegears").digest("hex");
+function hashPassword(pw, salt){
+  const s = salt || crypto.randomBytes(16).toString("hex");
+  const hash = crypto.scryptSync(String(pw), s, 64).toString("hex");
+  return { salt: s, hash };
+}
 
-const ACCOUNTS = [
-  { name: "Alex R.", role: "Lead Editor", canEdit: true, canPublish: true, perms: "Full Access (Edit, Publish, Settings)", passwordHash: DEFAULT_PW_HASH },
-  { name: "Taylor M.", role: "Technical Editor", canEdit: true, canPublish: false, perms: "Edit Robot Specs, Stats, Docs (No Publish)", passwordHash: DEFAULT_PW_HASH },
-  { name: "Casey L.", role: "Content Editor", canEdit: true, canPublish: false, perms: "Edit Feed, Events, Courses, Media (No Publish)", passwordHash: DEFAULT_PW_HASH }
-];
-const VALID_API_TOKENS = {
-  "WIZ-EDITOR-TOKEN-2026": ACCOUNTS[0],
-  "WIZ-TECH-TOKEN-2026": ACCOUNTS[1],
-  "WIZ-CONTENT-TOKEN-2026": ACCOUNTS[2]
-};
+function verifyPassword(pw, authCfg){
+  if(!authCfg || !authCfg.passwordHash || !authCfg.salt) return false;
+  const derived = crypto.scryptSync(String(pw), authCfg.salt, 64).toString("hex");
+  return crypto.timingSafeEqual(Buffer.from(derived, "hex"), Buffer.from(authCfg.passwordHash, "hex"));
+}
 
-// Active session tokens (server-side memory)
-const SESSIONS = new Map(); // token -> { user, role, canEdit, canPublish, createdAt }
+function loadAuthConfig(){
+  if(fs.existsSync(AUTH_FILE)){
+    try{
+      const parsed = JSON.parse(fs.readFileSync(AUTH_FILE, "utf8"));
+      if(parsed && parsed.username && parsed.passwordHash && parsed.salt) return parsed;
+    }catch(e){}
+  }
+  const { salt, hash } = hashPassword(process.env.ADMIN_PASSWORD || "drivegears");
+  const cfg = {
+    username: process.env.ADMIN_USERNAME || "admin",
+    salt,
+    passwordHash: hash,
+    updatedAt: new Date().toISOString()
+  };
+  fs.writeFileSync(AUTH_FILE, JSON.stringify(cfg, null, 2), "utf8");
+  return cfg;
+}
+
+let AUTH_CFG = loadAuthConfig();
+
+// Active session tokens (server-side memory only)
+const SESSIONS = new Map(); // token -> { username, role, canEdit, canPublish, createdAt }
 
 // Real-time WebSocket clients & presence
 const WS_CLIENTS = new Set();
-const PRESENCE = new Map(); // clientId -> { clientId, user, role, initials, page, sectionId, elementId, elementLabel, status, lastSeen }
-const RECENT_EDITORS = new Map(); // user -> { user, role, initials, lastSeen }
+const PRESENCE = new Map(); // clientId -> { clientId, user, label, role, initials, page, sectionId, elementId, elementLabel, status, lastSeen }
+const RECENT_EDITORS = new Map();
 
-function sha256(s){ return crypto.createHash("sha256").update(String(s)).digest("hex"); }
-function initials(name){ return String(name||"?").split(/\s+/).map(p=>p[0]).join("").toUpperCase().slice(0,2); }
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 
 function getByPath(obj, p){
@@ -72,42 +90,29 @@ let STORE = loadStore() || {
   publishedRevision: 1,
   published: null,
   draft: null,
-  fieldRevisions: {}, // path -> { rev, author, time }
-  conflicts: [],      // { id, path, baseValue, theirsValue, theirsAuthor, mineValue, mineAuthor, createdAt }
-  activityLog: [],    // { id, author, role, action, path, summary, time }
-  versions: []        // { id, time, author, revision, snapshot }
+  fieldRevisions: {},
+  conflicts: [],
+  activityLog: [],
+  versions: []
 };
 
 function saveStore(){
   fs.writeFileSync(DATA_FILE, JSON.stringify(STORE, null, 2), "utf8");
 }
 
-function sanitizeForPublic(siteObj){
+function sanitizeSite(siteObj){
   if(!siteObj) return null;
-  const pub = clone(siteObj);
-  if(pub.collaboration){
-    delete pub.collaboration.validTokens;
-    delete pub.collaboration.accounts;
+  const copy = clone(siteObj);
+  if(copy.collaboration){
+    delete copy.collaboration.validTokens;
+    delete copy.collaboration.accounts;
+    delete copy.collaboration.passwordHash;
   }
-  return pub;
-}
-
-function sanitizeForEditor(siteObj){
-  if(!siteObj) return null;
-  const ed = clone(siteObj);
-  if(ed.collaboration){
-    delete ed.collaboration.validTokens;
-    if(Array.isArray(ed.collaboration.accounts)){
-      ed.collaboration.accounts = ed.collaboration.accounts.map(a => ({
-        name: a.name, role: a.role, perms: a.perms, canPublish: !!a.canPublish
-      }));
-    }
-  }
-  return ed;
+  return copy;
 }
 
 /* =========================================================================
-   RFC 6455 WEBSOCKET SERVER (Zero Dependencies)
+   RFC 6455 WEBSOCKET SERVER
    ========================================================================= */
 function wsEncodeFrame(str){
   const payload = Buffer.from(str, "utf8");
@@ -160,16 +165,19 @@ function handleWsMessage(client, rawText){
   if(msg.type === "auth"){
     const sess = SESSIONS.get(msg.token);
     if(!sess){
-      client.socket.write(wsEncodeFrame(JSON.stringify({ type: "auth_error", error: "Invalid or expired session token" })));
+      client.socket.write(wsEncodeFrame(JSON.stringify({ type: "auth_error", error: "Invalid or expired session" })));
       return;
     }
     client.session = sess;
     client.clientId = msg.clientId || crypto.randomUUID();
+    const shortId = client.clientId.slice(-4).toUpperCase();
+    const label = `${sess.username} (#${shortId})`;
+    client.label = label;
     PRESENCE.set(client.clientId, {
       clientId: client.clientId,
-      user: sess.user,
-      role: sess.role,
-      initials: initials(sess.user),
+      user: label,
+      role: "Administrator",
+      initials: sess.username.slice(0,2).toUpperCase(),
       page: msg.page || "home",
       sectionId: msg.sectionId || "",
       elementId: msg.elementId || "",
@@ -177,13 +185,13 @@ function handleWsMessage(client, rawText){
       status: "online",
       lastSeen: Date.now()
     });
-    RECENT_EDITORS.set(sess.user, { user: sess.user, role: sess.role, initials: initials(sess.user), lastSeen: new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}) });
+    RECENT_EDITORS.set(label, { user: label, role: "Administrator", initials: sess.username.slice(0,2).toUpperCase(), lastSeen: new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}) });
     client.socket.write(wsEncodeFrame(JSON.stringify({
       type: "init",
       clientId: client.clientId,
       draftRevision: STORE.draftRevision,
       publishedRevision: STORE.publishedRevision,
-      draft: sanitizeForEditor(STORE.draft),
+      draft: sanitizeSite(STORE.draft),
       conflicts: STORE.conflicts,
       activityLog: STORE.activityLog.slice(0, 40),
       versions: STORE.versions.slice(0, 20)
@@ -203,13 +211,13 @@ function handleWsMessage(client, rawText){
       cur.elementLabel = msg.elementLabel || "";
       cur.status = msg.status || "online";
       cur.lastSeen = Date.now();
-      RECENT_EDITORS.set(client.session.user, { user: client.session.user, role: client.session.role, initials: initials(client.session.user), lastSeen: new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}) });
+      RECENT_EDITORS.set(client.label, { user: client.label, role: "Administrator", initials: cur.initials, lastSeen: new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}) });
       broadcastPresence();
     }
   }
 }
 
-function attachWebSocket(req, socket, head){
+function attachWebSocket(req, socket){
   const key = req.headers["sec-websocket-key"];
   if(!key){ socket.destroy(); return; }
   const accept = crypto.createHash("sha1").update(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest("base64");
@@ -219,7 +227,7 @@ function attachWebSocket(req, socket, head){
     "Connection: Upgrade\r\n" +
     `Sec-WebSocket-Accept: ${accept}\r\n\r\n`
   );
-  const client = { socket, session: null, clientId: null, buf: Buffer.alloc(0) };
+  const client = { socket, session: null, clientId: null, label: null, buf: Buffer.alloc(0) };
   WS_CLIENTS.add(client);
 
   socket.on("data", (chunk) => {
@@ -279,9 +287,8 @@ function readBody(req){
 }
 
 function sendJson(res, code, obj){
-  const body = JSON.stringify(obj);
   res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-  res.end(body);
+  res.end(JSON.stringify(obj));
 }
 
 function getAuthSessionFromReq(req){
@@ -290,16 +297,16 @@ function getAuthSessionFromReq(req){
   return SESSIONS.get(tok) || null;
 }
 
-function applyFieldOperation(op, sess){
+function applyFieldOperation(op, sess, clientTag){
   if(!STORE.draft) return { ok: false, error: "Draft not initialized" };
   const { path: fieldPath, baseRevision, baseValue, newValue } = op;
   if(!fieldPath) return { ok: false, error: "Missing field path" };
 
+  const actor = clientTag || sess.username;
   const curRevInfo = STORE.fieldRevisions[fieldPath];
   const currentVal = getByPath(STORE.draft, fieldPath);
 
-  // Conflict detection: another editor changed this same path after client's baseRevision
-  if(curRevInfo && baseRevision < curRevInfo.rev && curRevInfo.author !== sess.user && JSON.stringify(currentVal) !== JSON.stringify(newValue)){
+  if(curRevInfo && baseRevision < curRevInfo.rev && curRevInfo.author !== actor && JSON.stringify(currentVal) !== JSON.stringify(newValue)){
     const conflict = {
       id: "cf_" + Date.now() + "_" + Math.random().toString(36).slice(2,6),
       path: fieldPath,
@@ -307,10 +314,9 @@ function applyFieldOperation(op, sess){
       theirsValue: currentVal,
       theirsAuthor: curRevInfo.author,
       mineValue: newValue,
-      mineAuthor: sess.user,
+      mineAuthor: actor,
       createdAt: new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})
     };
-    // Replace existing conflict for same path if any
     STORE.conflicts = STORE.conflicts.filter(c => c.path !== fieldPath);
     STORE.conflicts.push(conflict);
     saveStore();
@@ -320,11 +326,11 @@ function applyFieldOperation(op, sess){
 
   setByPath(STORE.draft, fieldPath, newValue);
   STORE.draftRevision += 1;
-  STORE.fieldRevisions[fieldPath] = { rev: STORE.draftRevision, author: sess.user, time: new Date().toISOString() };
+  STORE.fieldRevisions[fieldPath] = { rev: STORE.draftRevision, author: actor, time: new Date().toISOString() };
   STORE.activityLog.unshift({
     id: "act_" + Date.now() + "_" + Math.random().toString(36).slice(2,5),
-    author: sess.user,
-    role: sess.role,
+    author: actor,
+    role: "Administrator",
     action: "edit",
     path: fieldPath,
     summary: `Updated ${fieldPath}`,
@@ -337,7 +343,7 @@ function applyFieldOperation(op, sess){
     path: fieldPath,
     newValue,
     draftRevision: STORE.draftRevision,
-    author: sess.user,
+    author: actor,
     activity: STORE.activityLog[0]
   });
   return { ok: true, draftRevision: STORE.draftRevision };
@@ -348,36 +354,30 @@ const server = http.createServer(async (req, res) => {
   const p = url.pathname;
 
   try{
-    // Public site data for visitors (no private tokens/passwords)
     if(p === "/api/public" && req.method === "GET"){
       return sendJson(res, 200, {
         publishedRevision: STORE.publishedRevision,
-        published: sanitizeForPublic(STORE.published)
+        published: sanitizeSite(STORE.published)
       });
     }
 
-    // Login with password or token
+    // Single Shared Administrator Login
     if(p === "/api/login" && req.method === "POST"){
       const body = await readBody(req);
-      const secret = String(body.secret || "").trim();
-      const user = String(body.user || "").trim();
+      const username = String(body.username || "").trim();
+      const password = String(body.password || "");
 
-      let matched = VALID_API_TOKENS[secret] || null;
-      if(!matched){
-        const acct = ACCOUNTS.find(a => a.name === user);
-        const h = sha256(secret);
-        if(acct && (acct.passwordHash === h || secret === "drivegears")) matched = acct;
+      if(username !== AUTH_CFG.username || !verifyPassword(password, AUTH_CFG)){
+        return sendJson(res, 401, { error: "Invalid administrator username or password" });
       }
-      if(!matched) return sendJson(res, 401, { error: "Invalid password or editor token" });
 
       const token = "sess_" + crypto.randomBytes(24).toString("hex");
       const sess = {
         token,
-        user: matched.name,
-        role: matched.role,
-        canEdit: matched.canEdit,
-        canPublish: matched.canPublish,
-        perms: matched.perms,
+        username: AUTH_CFG.username,
+        role: "Administrator",
+        canEdit: true,
+        canPublish: true,
         createdAt: Date.now()
       };
       SESSIONS.set(token, sess);
@@ -387,7 +387,13 @@ const server = http.createServer(async (req, res) => {
     if(p === "/api/session" && req.method === "GET"){
       const sess = getAuthSessionFromReq(req);
       if(!sess) return sendJson(res, 401, { error: "Not authenticated" });
-      return sendJson(res, 200, sess);
+      return sendJson(res, 200, {
+        authenticated: true,
+        username: sess.username,
+        role: "Administrator",
+        canEdit: true,
+        canPublish: true
+      });
     }
 
     if(p === "/api/logout" && req.method === "POST"){
@@ -397,46 +403,75 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
 
-    // Initialize store from client default if server site-data.json is brand new
+    // Update Shared Administrator Username & Password
+    if(p === "/api/admin/credentials" && req.method === "POST"){
+      const sess = getAuthSessionFromReq(req);
+      if(!sess) return sendJson(res, 401, { error: "Authentication required" });
+      const body = await readBody(req);
+      const currentPassword = String(body.currentPassword || "");
+      const newUsername = String(body.newUsername || "").trim();
+      const newPassword = String(body.newPassword || "");
+
+      if(!verifyPassword(currentPassword, AUTH_CFG)){
+        return sendJson(res, 403, { error: "Current password is incorrect" });
+      }
+      if(!newUsername || newUsername.length < 2){
+        return sendJson(res, 400, { error: "Username must be at least 2 characters" });
+      }
+      if(newPassword && newPassword.length < 4){
+        return sendJson(res, 400, { error: "New password must be at least 4 characters" });
+      }
+      AUTH_CFG.username = newUsername;
+      if(newPassword){
+        const { salt, hash } = hashPassword(newPassword);
+        AUTH_CFG.salt = salt;
+        AUTH_CFG.passwordHash = hash;
+      }
+      AUTH_CFG.updatedAt = new Date().toISOString();
+      fs.writeFileSync(AUTH_FILE, JSON.stringify(AUTH_CFG, null, 2), "utf8");
+      sess.username = AUTH_CFG.username;
+      return sendJson(res, 200, { ok: true, username: AUTH_CFG.username });
+    }
+
     if(p === "/api/bootstrap" && req.method === "POST"){
       const sess = getAuthSessionFromReq(req);
-      if(!sess || !sess.canEdit) return sendJson(res, 403, { error: "Unauthorized" });
+      if(!sess) return sendJson(res, 401, { error: "Authentication required" });
       const body = await readBody(req);
       if(!STORE.published && body.published){
-        STORE.published = body.published;
-        STORE.draft = body.draft || clone(body.published);
+        STORE.published = sanitizeSite(body.published);
+        STORE.draft = sanitizeSite(body.draft || body.published);
         saveStore();
       }
       return sendJson(res, 200, {
         draftRevision: STORE.draftRevision,
         publishedRevision: STORE.publishedRevision,
-        draft: sanitizeForEditor(STORE.draft),
-        published: sanitizeForPublic(STORE.published),
+        draft: sanitizeSite(STORE.draft),
+        published: sanitizeSite(STORE.published),
         conflicts: STORE.conflicts,
         activityLog: STORE.activityLog,
         versions: STORE.versions
       });
     }
 
-    // Apply field operations (Save Changes / Sync)
     if(p === "/api/draft/save" && req.method === "POST"){
       const sess = getAuthSessionFromReq(req);
-      if(!sess || !sess.canEdit) return sendJson(res, 403, { error: "Editing permission required" });
+      if(!sess) return sendJson(res, 401, { error: "Authentication required" });
       const body = await readBody(req);
+      const clientTag = body.clientId ? `${sess.username} (#${String(body.clientId).slice(-4).toUpperCase()})` : sess.username;
       const ops = Array.isArray(body.ops) ? body.ops : [];
       const results = [];
       for(const op of ops){
-        results.push(applyFieldOperation(op, sess));
+        results.push(applyFieldOperation(op, sess, clientTag));
       }
       if(!ops.length && body.snapshot){
-        STORE.draft = body.snapshot;
+        STORE.draft = sanitizeSite(body.snapshot);
         STORE.draftRevision += 1;
         STORE.activityLog.unshift({
-          id: "act_" + Date.now(), author: sess.user, role: sess.role, action: "save",
+          id: "act_" + Date.now(), author: clientTag, role: "Administrator", action: "save",
           path: "draft", summary: "Saved draft changes", time: new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})
         });
         saveStore();
-        wsBroadcast({ type: "draft_sync", draftRevision: STORE.draftRevision, draft: sanitizeForEditor(STORE.draft), author: sess.user, activity: STORE.activityLog[0] });
+        wsBroadcast({ type: "draft_sync", draftRevision: STORE.draftRevision, draft: sanitizeSite(STORE.draft), author: clientTag, activity: STORE.activityLog[0] });
       }
       return sendJson(res, 200, {
         ok: true,
@@ -446,20 +481,19 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    // Resolve a conflict
     if(p === "/api/conflicts/resolve" && req.method === "POST"){
       const sess = getAuthSessionFromReq(req);
-      if(!sess || !sess.canEdit) return sendJson(res, 403, { error: "Editing permission required" });
+      if(!sess) return sendJson(res, 401, { error: "Authentication required" });
       const body = await readBody(req);
       const cf = STORE.conflicts.find(c => c.id === body.conflictId);
       if(!cf) return sendJson(res, 404, { error: "Conflict not found" });
 
       setByPath(STORE.draft, cf.path, body.resolvedValue);
       STORE.draftRevision += 1;
-      STORE.fieldRevisions[cf.path] = { rev: STORE.draftRevision, author: sess.user, time: new Date().toISOString() };
+      STORE.fieldRevisions[cf.path] = { rev: STORE.draftRevision, author: sess.username, time: new Date().toISOString() };
       STORE.conflicts = STORE.conflicts.filter(c => c.id !== cf.id);
       STORE.activityLog.unshift({
-        id: "act_" + Date.now(), author: sess.user, role: sess.role, action: "resolve",
+        id: "act_" + Date.now(), author: sess.username, role: "Administrator", action: "resolve",
         path: cf.path, summary: `Resolved conflict on ${cf.path}`, time: new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})
       });
       saveStore();
@@ -467,11 +501,9 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, draftRevision: STORE.draftRevision, conflicts: STORE.conflicts });
     }
 
-    // Publish Changes (Backend permission check: must have canPublish!)
     if(p === "/api/publish" && req.method === "POST"){
       const sess = getAuthSessionFromReq(req);
       if(!sess) return sendJson(res, 401, { error: "Authentication required" });
-      if(!sess.canPublish) return sendJson(res, 403, { error: `Permission denied: ${sess.role} cannot publish to the live site. Ask a Lead Editor.` });
       if(STORE.conflicts.length > 0) return sendJson(res, 409, { error: "Resolve all editing conflicts before publishing." });
 
       STORE.published = clone(STORE.draft);
@@ -479,13 +511,13 @@ const server = http.createServer(async (req, res) => {
       STORE.versions.unshift({
         id: "v_" + Date.now(),
         time: new Date().toLocaleString(),
-        author: sess.user,
+        author: sess.username,
         revision: STORE.publishedRevision,
         snapshot: clone(STORE.published)
       });
       STORE.versions = STORE.versions.slice(0, 20);
       STORE.activityLog.unshift({
-        id: "act_" + Date.now(), author: sess.user, role: sess.role, action: "publish",
+        id: "act_" + Date.now(), author: sess.username, role: "Administrator", action: "publish",
         path: "published", summary: `Published revision #${STORE.publishedRevision} to live site`, time: new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})
       });
       saveStore();
@@ -493,10 +525,9 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, publishedRevision: STORE.publishedRevision, versions: STORE.versions });
     }
 
-    // Restore a version snapshot
     if(p === "/api/restore" && req.method === "POST"){
       const sess = getAuthSessionFromReq(req);
-      if(!sess || !sess.canEdit) return sendJson(res, 403, { error: "Editing permission required" });
+      if(!sess) return sendJson(res, 401, { error: "Authentication required" });
       const body = await readBody(req);
       const v = STORE.versions[body.index];
       if(!v) return sendJson(res, 404, { error: "Version not found" });
@@ -504,15 +535,14 @@ const server = http.createServer(async (req, res) => {
       STORE.draftRevision += 1;
       STORE.conflicts = [];
       STORE.activityLog.unshift({
-        id: "act_" + Date.now(), author: sess.user, role: sess.role, action: "restore",
+        id: "act_" + Date.now(), author: sess.username, role: "Administrator", action: "restore",
         path: "draft", summary: `Restored snapshot from ${v.time}`, time: new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})
       });
       saveStore();
-      wsBroadcast({ type: "draft_sync", draftRevision: STORE.draftRevision, draft: sanitizeForEditor(STORE.draft), author: sess.user, activity: STORE.activityLog[0] });
-      return sendJson(res, 200, { ok: true, draftRevision: STORE.draftRevision, draft: sanitizeForEditor(STORE.draft) });
+      wsBroadcast({ type: "draft_sync", draftRevision: STORE.draftRevision, draft: sanitizeSite(STORE.draft), author: sess.username, activity: STORE.activityLog[0] });
+      return sendJson(res, 200, { ok: true, draftRevision: STORE.draftRevision, draft: sanitizeSite(STORE.draft) });
     }
 
-    // Serve pp1.html or site-data.json
     if(p === "/" || p === "/pp1.html"){
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return fs.createReadStream(HTML_FILE).pipe(res);
@@ -531,15 +561,15 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.on("upgrade", (req, socket, head) => {
-  if(req.url === "/ws") attachWebSocket(req, socket, head);
+server.on("upgrade", (req, socket) => {
+  if(req.url === "/ws") attachWebSocket(req, socket);
   else socket.destroy();
 });
 
 if(require.main === module){
   server.listen(PORT, () => {
-    console.log(`Collaborative CMS server running at http://127.0.0.1:${PORT}/pp1.html`);
+    console.log(`Server running at http://127.0.0.1:${PORT}/pp1.html`);
   });
 }
 
-module.exports = { server, STORE, SESSIONS, ACCOUNTS, VALID_API_TOKENS };
+module.exports = { server, STORE, SESSIONS, AUTH_CFG };
